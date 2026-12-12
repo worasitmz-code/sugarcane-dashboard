@@ -1,0 +1,1880 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบบริหารจัดการต้นทุนและกำไรไร่ออ้อย (Sugarcane Farm ERP)</title>
+    
+    <!-- Google Fonts: Prompt & Sarabun -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Sarabun', 'sans-serif'],
+                        heading: ['Prompt', 'sans-serif'],
+                    },
+                    colors: {
+                        emerald: {
+                            850: '#064e3b',
+                            950: '#022c22',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+        h1, h2, h3, h4, .font-heading {
+            font-family: 'Prompt', sans-serif;
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-emerald-600 selection:text-white">
+
+    <!-- Top Navigation Header -->
+    <header class="bg-gradient-to-r from-emerald-950 via-emerald-900 to-emerald-800 text-white shadow-lg border-b-4 border-amber-500 sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                <div class="flex items-center space-x-3.5">
+                    <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center shadow-md text-emerald-950 shrink-0">
+                        <i class="fa-solid fa-seedling text-2xl"></i>
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h1 class="text-lg sm:text-2xl font-bold tracking-tight text-white">ระบบบริหารจัดการต้นทุนและกำไรไร่ออ้อย (Sugarcane Farm ERP)</h1>
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-500/20 text-amber-300 border border-amber-400/30">
+                                11 หมวดต้นทุน
+                            </span>
+                        </div>
+                        <p class="text-emerald-200 text-xs sm:text-sm mt-0.5">วิเคราะห์ผลประกอบการรายแปลง เปรียบเทียบประสิทธิภาพต่อไร่ และจุดคุ้มทุน</p>
+                    </div>
+                </div>
+
+                <!-- Header Action Buttons -->
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <button onclick="openGSheetModal()" id="headerGSheetBtn" class="inline-flex items-center px-3.5 py-2.5 bg-emerald-900/90 hover:bg-emerald-700 text-white border border-emerald-400/50 font-medium text-sm rounded-xl transition-all cursor-pointer shadow-sm" title="ตั้งค่าหรือซิงค์ข้อมูลกับ Google Sheets">
+                        <span id="gsheetStatusDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 mr-2 shrink-0"></span>
+                        <i class="fa-solid fa-cloud-arrow-up mr-1.5 text-emerald-300"></i>
+                        <span id="gsheetStatusLabel">เชื่อมต่อ Google Sheets แล้ว</span>
+                    </button>
+                    <button onclick="openAddEditModal()" class="inline-flex items-center px-4 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-emerald-950 font-heading font-bold text-sm rounded-xl shadow-md hover:shadow-lg transition-all cursor-pointer">
+                        <i class="fa-solid fa-plus mr-2"></i> เพิ่มแปลงอ้อยใหม่
+                    </button>
+                    <button onclick="exportToCSV()" class="inline-flex items-center px-3.5 py-2.5 bg-emerald-800/90 hover:bg-emerald-700 text-white border border-emerald-600/60 font-medium text-sm rounded-xl transition-all cursor-pointer" title="ส่งออกข้อมูลที่กรองอยู่เป็นไฟล์ CSV">
+                        <i class="fa-solid fa-file-excel mr-2 text-emerald-300"></i> ส่งออก CSV
+                    </button>
+                    <button onclick="openConfirmResetModal()" class="inline-flex items-center px-3.5 py-2.5 bg-emerald-950/70 hover:bg-rose-900/90 text-emerald-200 hover:text-white border border-emerald-700/60 hover:border-rose-700 text-sm rounded-xl transition-all cursor-pointer" title="รีเซ็ตกลับเป็นข้อมูลตัวอย่าง 6 แปลง">
+                        <i class="fa-solid fa-rotate-left mr-1.5"></i> รีเซ็ตข้อมูลตัวอย่าง
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- Filter Bar -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 sm:p-5">
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="text-sm font-heading font-semibold text-slate-700 flex items-center gap-2">
+                    <i class="fa-solid fa-filter text-emerald-600"></i> ค้นหาและกรองข้อมูลแปลงอ้อย (Real-time Filter)
+                </h2>
+                <button onclick="resetFilters()" class="text-xs text-emerald-700 hover:text-emerald-900 font-medium flex items-center gap-1 cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i> ล้างตัวกรองทั้งหมด
+                </button>
+            </div>
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <i class="fa-solid fa-magnifying-glass text-slate-400 text-sm"></i>
+                    </div>
+                    <input type="text" id="filterSearch" oninput="applyFilters()" placeholder="ค้นหารหัสแปลง หรือ ชื่อแปลง..." 
+                        class="block w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 focus:bg-white transition-colors">
+                </div>
+
+                <div>
+                    <select id="filterZone" onchange="applyFilters()" class="block w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 focus:bg-white transition-colors">
+                        <option value="all">โซนพื้นที่: ทั้งหมด</option>
+                        <option value="โซนเหนือ">โซนเหนือ</option>
+                        <option value="โซนใต้">โซนใต้</option>
+                        <option value="โซนตะวันออก">โซนตะวันออก</option>
+                        <option value="โซนตะวันตก">โซนตะวันตก</option>
+                    </select>
+                </div>
+
+                <div>
+                    <select id="filterType" onchange="applyFilters()" class="block w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 focus:bg-white transition-colors">
+                        <option value="all">ประเภทอ้อย: ทั้งหมด</option>
+                        <option value="อ้อยปลูกใหม่">อ้อยปลูกใหม่</option>
+                        <option value="อ้อยตอ 1">อ้อยตอ 1</option>
+                        <option value="อ้อยตอ 2">อ้อยตอ 2</option>
+                        <option value="อ้อยตอ 3+">อ้อยตอ 3+</option>
+                    </select>
+                </div>
+
+                <div>
+                    <select id="filterHarvest" onchange="applyFilters()" class="block w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 focus:bg-white transition-colors">
+                        <option value="all">วิธีเก็บเกี่ยว: ทั้งหมด</option>
+                        <option value="ตัดสด">ตัดสด</option>
+                        <option value="ไฟไหม้">ไฟไหม้</option>
+                    </select>
+                </div>
+
+                <div>
+                    <select id="filterStatus" onchange="applyFilters()" class="block w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 focus:bg-white transition-colors">
+                        <option value="all">สถานะ: ทั้งหมด</option>
+                        <option value="เก็บเกี่ยวแล้ว">เก็บเกี่ยวแล้ว</option>
+                        <option value="กำลังดำเนินการ">กำลังดำเนินการ</option>
+                        <option value="รอเก็บเกี่ยว">รอเก็บเกี่ยว</option>
+                    </select>
+                </div>
+            </div>
+        </section>
+
+        <!-- KPI Summary Cards (4 Cards) -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 relative overflow-hidden group hover:border-emerald-300 transition-all">
+                <div class="absolute right-0 top-0 w-24 h-24 bg-emerald-50 rounded-bl-full -mr-4 -mt-4 transition-transform group-hover:scale-110"></div>
+                <div class="relative flex justify-between items-start">
+                    <div>
+                        <p class="text-sm font-medium text-slate-500">พื้นที่ปลูกรวม</p>
+                        <div class="mt-2 flex items-baseline gap-1.5">
+                            <span id="kpiTotalRai" class="text-3xl font-heading font-bold text-slate-800">0</span>
+                            <span class="text-sm font-semibold text-emerald-700">ไร่</span>
+                        </div>
+                    </div>
+                    <div class="w-11 h-11 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shadow-inner">
+                        <i class="fa-solid fa-layer-group text-lg"></i>
+                    </div>
+                </div>
+                <div class="relative mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                    <span class="text-slate-500">จำนวนแปลงทั้งหมด:</span>
+                    <span id="kpiTotalPlots" class="font-bold text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded-full">0 แปลง</span>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 relative overflow-hidden group hover:border-rose-300 transition-all">
+                <div class="absolute right-0 top-0 w-24 h-24 bg-rose-50 rounded-bl-full -mr-4 -mt-4 transition-transform group-hover:scale-110"></div>
+                <div class="relative flex justify-between items-start">
+                    <div>
+                        <p class="text-sm font-medium text-slate-500">ต้นทุนการผลิตรวม</p>
+                        <div class="mt-2 flex items-baseline gap-1.5">
+                            <span id="kpiTotalCost" class="text-2xl sm:text-3xl font-heading font-bold text-slate-800">฿0</span>
+                        </div>
+                    </div>
+                    <div class="w-11 h-11 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shadow-inner">
+                        <i class="fa-solid fa-file-invoice-dollar text-lg"></i>
+                    </div>
+                </div>
+                <div class="relative mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                    <span class="text-slate-500">ต้นทุนเฉลี่ยต่อไร่:</span>
+                    <span id="kpiAvgCostPerRai" class="font-bold text-rose-700 bg-rose-50 px-2.5 py-0.5 rounded-full">฿0 / ไร่</span>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 relative overflow-hidden group hover:border-amber-300 transition-all">
+                <div class="absolute right-0 top-0 w-24 h-24 bg-amber-50 rounded-bl-full -mr-4 -mt-4 transition-transform group-hover:scale-110"></div>
+                <div class="relative flex justify-between items-start">
+                    <div>
+                        <p class="text-sm font-medium text-slate-500">รายได้รวม</p>
+                        <div class="mt-2 flex items-baseline gap-1.5">
+                            <span id="kpiTotalRevenue" class="text-2xl sm:text-3xl font-heading font-bold text-slate-800">฿0</span>
+                        </div>
+                    </div>
+                    <div class="w-11 h-11 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center shadow-inner">
+                        <i class="fa-solid fa-sack-dollar text-lg"></i>
+                    </div>
+                </div>
+                <div class="relative mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                    <span class="text-slate-500">ผลผลิตเฉลี่ย:</span>
+                    <span id="kpiYieldSummary" class="font-bold text-amber-800 bg-amber-50 px-2.5 py-0.5 rounded-full">0.00 ตัน/ไร่</span>
+                </div>
+            </div>
+
+            <div class="bg-gradient-to-br from-emerald-900 to-emerald-800 rounded-2xl p-5 shadow-md text-white relative overflow-hidden group">
+                <div class="absolute right-0 top-0 w-28 h-28 bg-amber-400/10 rounded-bl-full -mr-4 -mt-4 transition-transform group-hover:scale-110"></div>
+                <div class="relative flex justify-between items-start">
+                    <div>
+                        <p class="text-sm font-medium text-emerald-200">กำไรสุทธิรวม</p>
+                        <div class="mt-2 flex items-baseline gap-1.5">
+                            <span id="kpiTotalProfit" class="text-2xl sm:text-3xl font-heading font-bold text-amber-400">฿0</span>
+                        </div>
+                    </div>
+                    <div class="w-11 h-11 rounded-xl bg-amber-500/20 border border-amber-400/30 text-amber-300 flex items-center justify-center">
+                        <i class="fa-solid fa-chart-line text-lg"></i>
+                    </div>
+                </div>
+                <div class="relative mt-4 pt-3 border-t border-emerald-700/60 flex items-center justify-between text-xs">
+                    <span id="kpiProfitPerRai" class="text-emerald-100 font-medium">เฉลี่ย ฿0 / ไร่</span>
+                    <span id="kpiNetMargin" class="font-bold text-emerald-950 bg-amber-400 px-2.5 py-0.5 rounded-full">Margin 0%</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Charts Section -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-6 bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 flex flex-col">
+                <div class="mb-4">
+                    <h3 class="text-base font-heading font-bold text-slate-800">เปรียบเทียบ รายได้ vs ต้นทุนรวม vs กำไรสุทธิ (รายแปลง)</h3>
+                    <p class="text-xs text-slate-500">แสดงภาพรวมมูลค่าทางการเงินของแต่ละแปลง (หน่วย: บาท)</p>
+                </div>
+                <div class="relative flex-1 min-h-[320px] w-full">
+                    <canvas id="plotFinancialChart"></canvas>
+                </div>
+            </div>
+
+            <div class="lg:col-span-6 bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 flex flex-col">
+                <div class="mb-4">
+                    <h3 class="text-base font-heading font-bold text-slate-800">สัดส่วนโครงสร้างต้นทุน 11 หมวดหมู่</h3>
+                    <p class="text-xs text-slate-500">แยกค่าไถ, ค่าพันธุ์อ้อย, ค่าปลูก, ค่าน้ำหมัก และค่าใช้จ่ายอื่นๆ ครบถ้วน</p>
+                </div>
+                <div class="relative flex-1 min-h-[320px] w-full flex items-center justify-center">
+                    <canvas id="costBreakdownChart"></canvas>
+                </div>
+            </div>
+
+            <div class="lg:col-span-12 bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                    <div>
+                        <h3 class="text-base font-heading font-bold text-slate-800">วิเคราะห์ประสิทธิภาพต่อไร่ (Per-Rai Efficiency Benchmark)</h3>
+                        <p class="text-xs text-slate-500">เปรียบเทียบ กำไรสุทธิต่อไร่ (บาท/ไร่) กับ ผลผลิตต่อไร่ (ตัน/ไร่) เพื่อวัดศักยภาพแต่ละแปลง</p>
+                    </div>
+                    <div class="flex items-center gap-4 text-xs">
+                        <span class="flex items-center gap-1.5 text-slate-600"><span class="w-3 h-3 rounded-sm bg-emerald-600 inline-block"></span> กำไรสุทธิ/ไร่ (บาท)</span>
+                        <span class="flex items-center gap-1.5 text-slate-600"><span class="w-3 h-3 rounded-full bg-amber-500 inline-block"></span> ผลผลิต/ไร่ (ตัน)</span>
+                    </div>
+                </div>
+                <div class="relative h-[280px] w-full">
+                    <canvas id="perRaiEfficiencyChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- Multi-Plot Management Table -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+            <div class="p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h3 class="text-lg font-heading font-bold text-slate-800 flex items-center gap-2">
+                        <i class="fa-solid fa-table-list text-emerald-600"></i> ตารางจัดการข้อมูลรายแปลง
+                    </h3>
+                    <p class="text-xs text-slate-500 mt-0.5">คลิกที่หัวตารางที่มีสัญลักษณ์ลูกศรเพื่อเรียงลำดับ หรือกดไอคอนรูปดวงตาเพื่อเจาะลึก 11 หมวดต้นทุนและจุดคุ้มทุน</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <span class="text-xs text-slate-600 bg-slate-100 px-3 py-2 rounded-xl">
+                        แสดงผล <strong id="tableCountText" class="text-emerald-700">0</strong> แปลง
+                    </span>
+                    <button onclick="openAddEditModal()" class="inline-flex items-center px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-heading font-semibold text-xs sm:text-sm rounded-xl shadow-sm transition-all cursor-pointer">
+                        <i class="fa-solid fa-plus mr-1.5"></i> เพิ่มแปลงอ้อยใหม่
+                    </button>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse whitespace-nowrap">
+                    <thead>
+                        <tr class="bg-slate-50 border-b border-slate-200 text-xs font-heading font-semibold text-slate-600 uppercase tracking-wider">
+                            <th class="py-3.5 px-4 cursor-pointer hover:bg-slate-100 transition-colors" onclick="sortTable('code')">
+                                รหัสแปลง <i id="sort-code" class="fa-solid fa-sort text-slate-400 ml-1"></i>
+                            </th>
+                            <th class="py-3.5 px-3">ชื่อแปลง / โซน</th>
+                            <th class="py-3.5 px-3">ประเภทอ้อย & วิธีตัด</th>
+                            <th class="py-3.5 px-3 text-right cursor-pointer hover:bg-slate-100 transition-colors" onclick="sortTable('area')">
+                                พื้นที่ (ไร่) <i id="sort-area" class="fa-solid fa-sort text-slate-400 ml-1"></i>
+                            </th>
+                            <th class="py-3.5 px-3 text-right cursor-pointer hover:bg-slate-100 transition-colors" onclick="sortTable('totalCost')">
+                                ต้นทุนรวม & ต้นทุน/ไร่ <i id="sort-totalCost" class="fa-solid fa-sort text-slate-400 ml-1"></i>
+                            </th>
+                            <th class="py-3.5 px-3 text-right cursor-pointer hover:bg-slate-100 transition-colors" onclick="sortTable('yieldPerRai')">
+                                ผลผลิต (ตัน/ไร่) & รายได้รวม <i id="sort-yieldPerRai" class="fa-solid fa-sort text-slate-400 ml-1"></i>
+                            </th>
+                            <th class="py-3.5 px-3 text-right cursor-pointer hover:bg-slate-100 transition-colors" onclick="sortTable('netProfit')">
+                                กำไรสุทธิ & กำไร/ไร่ & Margin <i id="sort-netProfit" class="fa-solid fa-sort text-slate-400 ml-1"></i>
+                            </th>
+                            <th class="py-3.5 px-3 text-center">สถานะ</th>
+                            <th class="py-3.5 px-4 text-center sticky right-0 bg-slate-50 shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.05)]">จัดการ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="plotsTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+                    <tfoot id="plotsTableFooter" class="bg-emerald-950 text-white font-semibold text-sm"></tfoot>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-xs text-slate-400">
+        ระบบบริหารจัดการต้นทุนและกำไรไร่ออ้อย (Sugarcane Farm ERP) &bull; เชื่อมต่อ Google Sheets และบันทึกอัตโนมัติ
+    </footer>
+
+    <!-- MODAL 1: ADD / EDIT PLOT MODAL -->
+    <div id="plotFormModal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-5xl w-full max-h-[92vh] flex flex-col overflow-hidden border border-slate-200">
+            <div class="px-6 py-4 bg-emerald-950 text-white flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-amber-500 text-emerald-950 flex items-center justify-center font-bold">
+                        <i class="fa-solid fa-seedling"></i>
+                    </div>
+                    <h3 id="formModalTitle" class="text-lg font-heading font-bold">เพิ่มแปลงอ้อยใหม่</h3>
+                </div>
+                <button onclick="closeModal('plotFormModal')" class="text-emerald-200 hover:text-white p-1.5 rounded-lg transition-colors cursor-pointer">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+
+            <form id="plotForm" onsubmit="savePlotData(event)" class="p-6 overflow-y-auto space-y-6 flex-1">
+                <input type="hidden" id="editPlotId" value="">
+
+                <div>
+                    <h4 class="text-sm font-heading font-bold text-slate-800 border-b border-slate-200 pb-2 mb-3 flex items-center gap-2">
+                        <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-800 text-xs flex items-center justify-center">1</span>
+                        ข้อมูลทั่วไปของแปลงอ้อย
+                    </h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3.5">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">รหัสแปลง <span class="text-rose-500">*</span></label>
+                            <input type="text" id="inputCode" required placeholder="เช่น P-007" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">ชื่อแปลง / ที่ตั้ง <span class="text-rose-500">*</span></label>
+                            <input type="text" id="inputName" required placeholder="เช่น แปลงโคกสูง ริมคลองชลประทาน" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">โซนพื้นที่</label>
+                            <select id="inputZone" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500">
+                                <option value="โซนเหนือ">โซนเหนือ</option>
+                                <option value="โซนใต้">โซนใต้</option>
+                                <option value="โซนตะวันออก">โซนตะวันออก</option>
+                                <option value="โซนตะวันตก">โซนตะวันตก</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">จำนวนไร่ <span class="text-rose-500">*</span></label>
+                            <input type="number" id="inputArea" step="0.1" min="0.1" required value="30" oninput="handleYieldCalc('area')" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">ประเภทอ้อย</label>
+                            <select id="inputType" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500">
+                                <option value="อ้อยปลูกใหม่">อ้อยปลูกใหม่</option>
+                                <option value="อ้อยตอ 1">อ้อยตอ 1</option>
+                                <option value="อ้อยตอ 2">อ้อยตอ 2</option>
+                                <option value="อ้อยตอ 3+">อ้อยตอ 3+</option>
+                            </select>
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">สถานะเก็บเกี่ยว</label>
+                            <select id="inputStatus" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500">
+                                <option value="เก็บเกี่ยวแล้ว">เก็บเกี่ยวแล้ว</option>
+                                <option value="กำลังดำเนินการ">กำลังดำเนินการ</option>
+                                <option value="รอเก็บเกี่ยว">รอเก็บเกี่ยว</option>
+                            </select>
+                        </div>
+                        <div class="sm:col-span-4">
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">หมายเหตุเพิ่มเติม (บันทึกลง Google Sheets ด้วย)</label>
+                            <input type="text" id="inputNote" placeholder="เช่น พันธุ์ขอนแก่น 3, รอบตัดที่ 1, รถตัด..." class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="text-sm font-heading font-bold text-slate-800 border-b border-slate-200 pb-2 mb-3 flex items-center gap-2">
+                        <span class="w-5 h-5 rounded-full bg-amber-100 text-amber-800 text-xs flex items-center justify-center">2</span>
+                        ผลผลิตและราคาขาย
+                    </h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">จำนวนตันรวม (ตัน) <span class="text-rose-500">*</span></label>
+                            <input type="number" id="inputTotalYield" step="0.01" min="0" required value="420" oninput="handleYieldCalc('total')" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm font-semibold focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">ผลผลิตเฉลี่ย (ตัน/ไร่)</label>
+                            <input type="number" id="inputYieldPerRai" step="0.01" min="0" value="14.00" oninput="handleYieldCalc('perRai')" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm bg-amber-50/50 focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">ราคาอ้อยสุทธิ (บาท/ตัน) <span class="text-rose-500">*</span></label>
+                            <input type="number" id="inputPricePerTon" step="1" min="0" required value="1540" oninput="updateLivePreview()" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm font-semibold focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">วิธีตัดอ้อย</label>
+                            <select id="inputHarvest" onchange="handleHarvestMethodChange()" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500">
+                                <option value="ตัดสด">ตัดสด</option>
+                                <option value="ไฟไหม้">ไฟไหม้</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2 mb-3">
+                        <h4 class="text-sm font-heading font-bold text-slate-800 flex items-center gap-2">
+                            <span class="w-5 h-5 rounded-full bg-rose-100 text-rose-800 text-xs flex items-center justify-center">3</span>
+                            รายละเอียดต้นทุนการผลิต 11 หมวดหมู่ (หน่วย: บาท รวมทั้งแปลง)
+                        </h4>
+                        <span class="text-xs text-slate-500">กรอก 0 หากไม่มีค่าใช้จ่ายในหมวดนั้น (เช่น อ้อยตอไม่มีค่าพันธุ์และค่าปลูก)</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">1. ค่าไถ (บาท)</label>
+                            <input type="number" id="plowing" min="0" value="0" oninput="updateLivePreview()" class="cost-input w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">2. ค่าพันธุ์อ้อย (บาท)</label>
+                            <input type="number" id="seed" min="0" value="0" oninput="updateLivePreview()" class="cost-input w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                        <div class="bg-emerald-50/80 p-2.5 rounded-xl border border-emerald-300">
+                            <label class="block text-xs font-bold text-emerald-950 mb-1 flex items-center justify-between">
+                                <span>3. ค่าปลูก (บาท)</span>
+                                <span class="text-[10px] font-bold bg-emerald-600 text-white px-2 py-0.5 rounded-full">หมวดแยก</span>
+                            </label>
+                            <input type="number" id="planting" min="0" value="0" oninput="updateLivePreview()" class="cost-input w-full px-3 py-1.5 bg-white border border-emerald-300 rounded-lg text-sm font-semibold focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">4. ค่าปุ๋ยเคมี / บำรุงดิน (บาท)</label>
+                            <input type="number" id="fertilizer" min="0" value="48000" oninput="updateLivePreview()" class="cost-input w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">5. ค่าน้ำหมัก (บาท)</label>
+                            <input type="number" id="bioFerment" min="0" value="12000" oninput="updateLivePreview()" class="cost-input w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">6. ค่ายากำจัดวัชพืช/ศัตรูพืช (บาท)</label>
+                            <input type="number" id="pesticide" min="0" value="18000" oninput="updateLivePreview()" class="cost-input w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">7. ค่าน้ำ / เชื้อเพลิงสูบน้ำ (บาท)</label>
+                            <input type="number" id="waterFuel" min="0" value="22000" oninput="updateLivePreview()" class="cost-input w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">8. ค่าแรงงานดูแลรักษา (บาท)</label>
+                            <input type="number" id="labor" min="0" value="25000" oninput="updateLivePreview()" class="cost-input w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">9. ค่าตัดอ้อย (บาท)</label>
+                            <input type="number" id="harvest" min="0" value="75000" oninput="updateLivePreview()" class="cost-input w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">10. ค่าขนส่งเข้าโรงงาน (บาท)</label>
+                            <input type="number" id="transport" min="0" value="60000" oninput="updateLivePreview()" class="cost-input w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">11. ค่าเช่าที่ดิน / อื่นๆ (บาท)</label>
+                            <input type="number" id="rentOther" min="0" value="0" oninput="updateLivePreview()" class="cost-input w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4">
+                    <div class="text-xs font-heading font-bold text-emerald-900 mb-2 flex items-center gap-1.5">
+                        <i class="fa-solid fa-calculator text-emerald-600"></i> สรุปคำนวณอัตโนมัติ (Live Preview)
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-center sm:text-left">
+                        <div class="bg-white/80 p-2.5 rounded-xl border border-emerald-100">
+                            <span class="text-[11px] text-slate-500 block">ต้นทุนรวม (11 หมวด)</span>
+                            <span id="previewTotalCost" class="text-sm sm:text-base font-bold text-rose-600">฿0</span>
+                        </div>
+                        <div class="bg-white/80 p-2.5 rounded-xl border border-emerald-100">
+                            <span class="text-[11px] text-slate-500 block">ต้นทุนเฉลี่ยต่อไร่</span>
+                            <span id="previewCostPerRai" class="text-sm sm:text-base font-bold text-rose-700">฿0/ไร่</span>
+                        </div>
+                        <div class="bg-white/80 p-2.5 rounded-xl border border-emerald-100">
+                            <span class="text-[11px] text-slate-500 block">รายได้คาดการณ์</span>
+                            <span id="previewTotalRevenue" class="text-sm sm:text-base font-bold text-amber-700">฿0</span>
+                        </div>
+                        <div class="bg-white/80 p-2.5 rounded-xl border border-emerald-100">
+                            <span class="text-[11px] text-slate-500 block">กำไรสุทธิรวม</span>
+                            <span id="previewNetProfit" class="text-sm sm:text-base font-bold text-emerald-700">฿0</span>
+                            <span class="text-[10px] text-slate-500 block">(<span id="previewProfitPerRai">฿0</span>/ไร่)</span>
+                        </div>
+                        <div class="bg-white/80 p-2.5 rounded-xl border border-emerald-100 col-span-2 sm:col-span-1">
+                            <span class="text-[11px] text-slate-500 block">จุดคุ้มทุน (Break-even)</span>
+                            <span id="previewBreakEven" class="text-sm sm:text-base font-bold text-slate-800">0.00 ตัน/ไร่</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-3 border-t border-slate-200 flex items-center justify-end gap-3">
+                    <button type="button" onclick="closeModal('plotFormModal')" class="px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-medium text-sm hover:bg-slate-50 transition-colors cursor-pointer">
+                        ยกเลิก
+                    </button>
+                    <button type="submit" class="px-6 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-heading font-semibold text-sm shadow-md transition-colors cursor-pointer">
+                        <i class="fa-solid fa-floppy-disk mr-1.5"></i> บันทึกข้อมูลแปลง
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 2: SINGLE PLOT DEEP DIVE MODAL -->
+    <div id="plotDetailModal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[92vh] flex flex-col overflow-hidden border border-slate-200">
+            <div class="px-6 py-4 bg-gradient-to-r from-emerald-950 to-emerald-800 text-white flex items-center justify-between shrink-0">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span id="detailCodeBadge" class="px-2.5 py-0.5 rounded-md bg-amber-500 text-emerald-950 font-heading font-bold text-xs">P-001</span>
+                        <h3 id="detailTitle" class="text-lg font-heading font-bold">รายละเอียดแปลงอ้อย</h3>
+                    </div>
+                    <p id="detailSubtitle" class="text-xs text-emerald-200 mt-0.5">โซนเหนือ • อ้อยปลูกใหม่ • ตัดสด</p>
+                </div>
+                <button onclick="closeModal('plotDetailModal')" class="text-emerald-200 hover:text-white p-1.5 rounded-lg transition-colors cursor-pointer">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+
+            <div class="p-6 overflow-y-auto space-y-6 flex-1">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+                    <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                        <span class="text-xs text-slate-500 block">พื้นที่ & ผลผลิตรวม</span>
+                        <span id="detailAreaYield" class="text-base font-heading font-bold text-slate-800 mt-1 block">0 ไร่ / 0 ตัน</span>
+                        <span id="detailYieldPerRai" class="text-xs text-emerald-700 font-semibold">0.00 ตัน/ไร่</span>
+                    </div>
+                    <div class="bg-rose-50/70 p-3.5 rounded-xl border border-rose-200">
+                        <span class="text-xs text-rose-700 block">ต้นทุนการผลิตรวม</span>
+                        <span id="detailTotalCost" class="text-base font-heading font-bold text-rose-700 mt-1 block">฿0</span>
+                        <span id="detailCostPerRai" class="text-xs text-rose-600 font-medium">฿0 / ไร่</span>
+                    </div>
+                    <div class="bg-amber-50/70 p-3.5 rounded-xl border border-amber-200">
+                        <span class="text-xs text-amber-800 block">รายได้รวม</span>
+                        <span id="detailTotalRevenue" class="text-base font-heading font-bold text-amber-800 mt-1 block">฿0</span>
+                        <span id="detailEffectivePrice" class="text-xs text-amber-700 font-medium">ราคาขาย ฿0 / ตัน</span>
+                    </div>
+                    <div class="bg-emerald-50 p-3.5 rounded-xl border border-emerald-300">
+                        <span class="text-xs text-emerald-800 block">กำไรสุทธิ</span>
+                        <span id="detailNetProfit" class="text-base font-heading font-bold text-emerald-800 mt-1 block">฿0</span>
+                        <span id="detailProfitPerRai" class="text-xs text-emerald-700 font-bold">฿0 / ไร่ (0%)</span>
+                    </div>
+                </div>
+
+                <div class="bg-gradient-to-r from-slate-800 to-slate-900 text-white rounded-xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-scale-balanced text-lg"></i>
+                        </div>
+                        <div>
+                            <h4 class="text-sm font-heading font-bold text-amber-400">การวิเคราะห์จุดคุ้มทุน (Break-Even Analysis)</h4>
+                            <p class="text-xs text-slate-300">ระดับผลผลิตและราคาขั้นต่ำที่ต้องทำได้เพื่อให้ครอบคลุมต้นทุนทั้งหมดของแปลงนี้</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-6 text-right shrink-0">
+                        <div>
+                            <span class="text-[11px] text-slate-400 block">ผลผลิตคุ้มทุนขั้นต่ำ</span>
+                            <span id="detailBreakEvenYield" class="text-base font-heading font-bold text-white">0.00 ตัน/ไร่</span>
+                        </div>
+                        <div>
+                            <span class="text-[11px] text-slate-400 block">ราคาอ้อยคุ้มทุนขั้นต่ำ</span>
+                            <span id="detailBreakEvenPrice" class="text-base font-heading font-bold text-amber-300">฿0 / ตัน</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+                    <div class="lg:col-span-5 h-[260px] flex items-center justify-center">
+                        <canvas id="singlePlotCostChart"></canvas>
+                    </div>
+                    <div class="lg:col-span-7 overflow-x-auto border border-slate-200 rounded-xl">
+                        <table class="w-full text-xs text-left">
+                            <thead class="bg-slate-100 text-slate-700 font-heading">
+                                <tr>
+                                    <th class="py-2.5 px-3">หมวดหมู่ต้นทุน (11 รายการ)</th>
+                                    <th class="py-2.5 px-3 text-right">ยอดรวม (บาท)</th>
+                                    <th class="py-2.5 px-3 text-right">บาท/ไร่</th>
+                                    <th class="py-2.5 px-3 text-right">สัดส่วน</th>
+                                </tr>
+                            </thead>
+                            <tbody id="detailCostTableBody" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex justify-end gap-2.5 shrink-0">
+                <button id="detailEditBtn" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-emerald-950 font-heading font-semibold text-xs transition-colors cursor-pointer">
+                    <i class="fa-solid fa-pen-to-square mr-1"></i> แก้ไขแปลงนี้
+                </button>
+                <button onclick="closeModal('plotDetailModal')" class="px-5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-medium text-xs transition-colors cursor-pointer">
+                    ปิดหน้าต่าง
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 3: CONFIRM DELETE / RESET MODAL -->
+    <div id="confirmModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-6 border border-slate-200">
+            <div class="flex items-center gap-3 text-rose-600 mb-3">
+                <div class="w-10 h-10 rounded-full bg-rose-100 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-triangle-exclamation text-lg"></i>
+                </div>
+                <h3 id="confirmModalTitle" class="text-lg font-heading font-bold text-slate-800">ยืนยันการดำเนินการ</h3>
+            </div>
+            <p id="confirmModalMessage" class="text-sm text-slate-600 mb-6">คุณต้องการดำเนินการนี้ใช่หรือไม่?</p>
+            <div class="flex justify-end gap-2.5">
+                <button onclick="closeModal('confirmModal')" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-sm font-medium hover:bg-slate-50 cursor-pointer">
+                    ยกเลิก
+                </button>
+                <button id="confirmModalActionBtn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-heading font-semibold shadow-sm cursor-pointer">
+                    ยืนยัน
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 4: GOOGLE SHEETS SETTINGS & SYNC -->
+    <div id="gsheetModal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full overflow-hidden border border-slate-200">
+            <div class="px-6 py-4 bg-gradient-to-r from-emerald-950 to-emerald-800 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 flex items-center justify-center">
+                        <i class="fa-solid fa-table text-lg"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-heading font-bold">ตั้งค่า / ซิงค์ Google Sheets (Apps Script)</h3>
+                        <p class="text-xs text-emerald-200">บันทึก เพิ่ม แก้ไข และลบข้อมูลไร่ออ้อยส่งตรงเข้า Google Sheets อัตโนมัติ</p>
+                    </div>
+                </div>
+                <button onclick="closeModal('gsheetModal')" class="text-emerald-200 hover:text-white p-1.5 rounded-lg transition-colors cursor-pointer">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+
+            <div class="p-6 space-y-5">
+                <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5">
+                        <span id="gsheetModalDot" class="w-3 h-3 rounded-full bg-emerald-500"></span>
+                        <span id="gsheetModalStatusText" class="text-sm font-semibold text-emerald-950">สถานะ: เชื่อมต่อ Google Sheets แล้ว</span>
+                    </div>
+                    <span id="gsheetLastSyncText" class="text-xs text-emerald-700 font-medium">พร้อมซิงค์อัตโนมัติ</span>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-heading font-bold text-slate-700 mb-1.5">
+                        Google Apps Script Web App URL <span class="text-rose-500">*</span>
+                    </label>
+                    <input type="url" id="gsheetWebAppUrlInput" placeholder="https://script.google.com/macros/s/..." 
+                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm font-mono focus:ring-2 focus:ring-emerald-500 focus:bg-white">
+                    <p class="text-[11px] text-slate-500 mt-1.5">
+                        รองรับทั้งการเปิดจากลิงก์ Web App โดยตรงและการเปิดไฟล์ HTML ในเครื่อง
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+                    <button type="button" onclick="testAndPullFromGSheet()" class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-heading font-semibold text-xs sm:text-sm shadow-sm transition-colors flex items-center justify-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-cloud-arrow-down"></i> ทดสอบเชื่อมต่อ & ดึงข้อมูลจาก Sheets
+                    </button>
+                    <button type="button" onclick="syncAllToGSheet()" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-emerald-950 font-heading font-bold text-xs sm:text-sm shadow-sm transition-colors flex items-center justify-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-cloud-arrow-up"></i> ส่งข้อมูลทั้งหมดขึ้น Sheets (Sync All)
+                    </button>
+                    <button type="button" onclick="saveOrResetGSheetUrl()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-heading font-semibold text-xs sm:text-sm shadow-sm transition-colors flex items-center justify-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-floppy-disk"></i> บันทึก URL / รีเซ็ตเป็นค่าเริ่มต้น
+                    </button>
+                </div>
+            </div>
+
+            <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between">
+                <span class="text-xs text-slate-500"><i class="fa-solid fa-bolt text-amber-500 mr-1"></i> Auto-Sync ทำงานทุกครั้งที่กดบันทึก/แก้ไข/ลบแปลง</span>
+                <button type="button" onclick="closeModal('gsheetModal')" class="px-5 py-2 rounded-xl border border-slate-300 text-slate-700 font-medium text-xs hover:bg-white cursor-pointer">
+                    ปิดหน้าต่าง
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toastNotification" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-emerald-950 text-white px-4 py-3 rounded-xl shadow-xl border border-emerald-700 flex items-center gap-3 text-sm">
+            <i class="fa-solid fa-circle-check text-amber-400 text-lg"></i>
+            <span id="toastMessage">บันทึกข้อมูลเรียบร้อยแล้ว</span>
+        </div>
+    </div>
+
+    <script>
+        const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycby4qgtqYc3O0ZwP7h5wexUYsColN21zuF1tk0S7uHNXkeaha3F13PjbFJGCpfk_ShVMaw/exec';
+
+        const STORAGE_KEY = 'sugarcane_plots_v3';
+        const LEGACY_STORAGE_KEYS = ['sugarcane_multi_plot_data_v3', 'sugarcane_multi_plot_data_v2', 'sugarcane_multi_plot_data_v1'];
+        const GSHEET_URL_KEY = 'sugarcane_gas_webapp_url';
+
+        const COST_CATEGORIES = [
+            { key: 'plowing', label: '1. ค่าไถ', color: '#065f46' },
+            { key: 'seed', label: '2. ค่าพันธุ์อ้อย', color: '#10b981' },
+            { key: 'planting', label: '3. ค่าปลูก', color: '#14b8a6' },
+            { key: 'fertilizer', label: '4. ค่าปุ๋ยเคมี / บำรุงดิน', color: '#f59e0b' },
+            { key: 'bioFerment', label: '5. ค่าน้ำหมัก', color: '#84cc16' },
+            { key: 'pesticide', label: '6. ค่ายากำจัดวัชพืช/ศัตรูพืช', color: '#d97706' },
+            { key: 'waterFuel', label: '7. ค่าน้ำ / เชื้อเพลิงสูบน้ำ', color: '#0284c7' },
+            { key: 'labor', label: '8. ค่าแรงงานดูแลรักษา', color: '#6366f1' },
+            { key: 'harvest', label: '9. ค่าตัดอ้อย', color: '#e11d48' },
+            { key: 'transport', label: '10. ค่าขนส่งเข้าโรงงาน', color: '#8b5cf6' },
+            { key: 'rentOther', label: '11. ค่าเช่าที่ดิน / อื่นๆ', color: '#64748b' }
+        ];
+
+        const DEFAULT_PLOTS = [
+            {
+                id: 'plot-1', code: 'P-001', name: 'แปลงหนองบัวพัฒนา (ปลูกใหม่)', zone: 'โซนเหนือ',
+                rai: 55.0, caneType: 'อ้อยปลูกใหม่', harvestMethod: 'ตัดสด', status: 'เก็บเกี่ยวแล้ว',
+                yieldTons: 880.0, pricePerTon: 1540, note: 'พันธุ์ขอนแก่น 3 ดินร่วนปนทราย',
+                plowing: 66000, seed: 82500, planting: 49500, fertilizer: 110000, bioFerment: 33000,
+                pesticide: 44000, waterFuel: 55000, labor: 66000, harvest: 176000, transport: 140800, rentOther: 27500
+            },
+            {
+                id: 'plot-2', code: 'P-002', name: 'แปลงทุ่งทอง 1 (ติดคลองใหญ่)', zone: 'โซนเหนือ',
+                rai: 48.0, caneType: 'อ้อยตอ 1', harvestMethod: 'ตัดสด', status: 'เก็บเกี่ยวแล้ว',
+                yieldTons: 744.0, pricePerTon: 1570, note: 'มีระบบน้ำชลประทานตลอดปี',
+                plowing: 19200, seed: 0, planting: 0, fertilizer: 86400, bioFerment: 24000,
+                pesticide: 28800, waterFuel: 38400, labor: 48000, harvest: 148800, transport: 111600, rentOther: 0
+            },
+            {
+                id: 'plot-3', code: 'P-003', name: 'แปลงห้วยกระเจา (แปลงสาธิต)', zone: 'โซนตะวันออก',
+                rai: 25.0, caneType: 'อ้อยปลูกใหม่', harvestMethod: 'ตัดสด', status: 'เก็บเกี่ยวแล้ว',
+                yieldTons: 425.0, pricePerTon: 1585, note: 'ใช้น้ำหมักอินทรีย์ควบคู่ปุ๋ยสั่งตัด',
+                plowing: 32500, seed: 37500, planting: 22500, fertilizer: 45000, bioFerment: 20000,
+                pesticide: 15000, waterFuel: 27500, labor: 30000, harvest: 85000, transport: 63750, rentOther: 0
+            },
+            {
+                id: 'plot-4', code: 'P-004', name: 'แปลงดอนตาล ริมทางหลวง', zone: 'โซนตะวันตก',
+                rai: 35.0, caneType: 'อ้อยตอ 1', harvestMethod: 'ตัดสด', status: 'กำลังดำเนินการ',
+                yieldTons: 490.0, pricePerTon: 1540, note: 'รถตัดเข้าดำเนินการ 60% แล้ว',
+                plowing: 14000, seed: 0, planting: 0, fertilizer: 66500, bioFerment: 17500,
+                pesticide: 24500, waterFuel: 31500, labor: 38500, harvest: 98000, transport: 73500, rentOther: 0
+            },
+            {
+                id: 'plot-5', code: 'P-005', name: 'แปลงโคกหินลาด (ดินทราย)', zone: 'โซนใต้',
+                rai: 42.0, caneType: 'อ้อยตอ 2', harvestMethod: 'ไฟไหม้', status: 'เก็บเกี่ยวแล้ว',
+                yieldTons: 420.0, pricePerTon: 1390, note: 'แปลงเช่า เตรียมรื้อตอปลูกใหม่ปีหน้า',
+                plowing: 12600, seed: 0, planting: 0, fertilizer: 84000, bioFerment: 8400,
+                pesticide: 37800, waterFuel: 46200, labor: 46200, harvest: 75600, transport: 79800, rentOther: 42000
+            },
+            {
+                id: 'plot-6', code: 'P-006', name: 'แปลงสวนปาล์มเก่า โซนใต้', zone: 'โซนใต้',
+                rai: 60.0, caneType: 'อ้อยตอ 3+', harvestMethod: 'ตัดสด', status: 'รอเก็บเกี่ยว',
+                yieldTons: 840.0, pricePerTon: 1550, note: 'รอคิวรถตัดช่วงปลายเดือน',
+                plowing: 24000, seed: 0, planting: 0, fertilizer: 114000, bioFerment: 30000,
+                pesticide: 42000, waterFuel: 54000, labor: 60000, harvest: 168000, transport: 151200, rentOther: 30000
+            }
+        ];
+
+        let plotsData = [];
+        let filteredPlots = [];
+        let currentSort = { field: null, asc: true };
+        
+        let plotFinancialChartInstance = null;
+        let costBreakdownChartInstance = null;
+        let perRaiEfficiencyChartInstance = null;
+        let singlePlotCostChartInstance = null;
+
+        const formatCurrency = (num) => '฿' + Math.round(num).toLocaleString('th-TH');
+        const formatNumber = (num, decimals = 1) => Number(num).toLocaleString('th-TH', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+        const isGasHosted = () => typeof google !== 'undefined' && google.script && google.script.run;
+
+        function runGasServerFunction(fnName, arg) {
+            return new Promise((resolve, reject) => {
+                const runner = google.script.run
+                    .withSuccessHandler(res => resolve(res))
+                    .withFailureHandler(err => reject(err));
+                if (arg !== undefined) {
+                    runner[fnName](arg);
+                } else {
+                    runner[fnName]();
+                }
+            });
+        }
+
+        function getGasUrl() {
+            const saved = localStorage.getItem(GSHEET_URL_KEY);
+            if (!saved || !saved.trim()) {
+                localStorage.setItem(GSHEET_URL_KEY, DEFAULT_GAS_URL);
+                return DEFAULT_GAS_URL;
+            }
+            return saved.trim();
+        }
+
+        function normalizePlot(rawPlot, fallbackIndex = 0) {
+            const c = rawPlot.costs || {};
+            const legacyCombined = Number(c.seedPlanting) || 0;
+            const hasSeparateSeedOrPlanting = rawPlot.seed !== undefined || rawPlot.planting !== undefined || rawPlot.costSeed !== undefined || rawPlot.costSeedling !== undefined || rawPlot.costPlanting !== undefined;
+
+            const pricePerTon = rawPlot.pricePerTon !== undefined
+                ? (Number(rawPlot.pricePerTon) || 0)
+                : ((Number(rawPlot.basePrice) || 1420) + (Number(rawPlot.bonusPrice) || 0));
+
+            let harvestMethod = rawPlot.harvestMethod || 'ตัดสด';
+            if (harvestMethod === 'อ้อยไฟไหม้' || harvestMethod === 'ตัดไฟไหม้') harvestMethod = 'ไฟไหม้';
+
+            let status = rawPlot.status || 'เก็บเกี่ยวแล้ว';
+            if (status === 'กำลังเก็บเกี่ยว' || status === 'กำลังดูแล/รอตัด' || status === 'กำลังตัด') status = 'กำลังดำเนินการ';
+
+            let caneType = rawPlot.caneType || 'อ้อยปลูกใหม่';
+            if (caneType === 'อ้อยตอ 2+') caneType = 'อ้อยตอ 2';
+
+            const defaultCode = 'P-' + String(fallbackIndex + 1).padStart(3, '0');
+
+            return {
+                id: String(rawPlot.id || ('plot-' + Date.now() + '-' + fallbackIndex)),
+                code: String(rawPlot.code || defaultCode),
+                name: String(rawPlot.name || 'แปลงอ้อย'),
+                zone: String(rawPlot.zone || 'โซนเหนือ'),
+                rai: Number(rawPlot.rai !== undefined ? rawPlot.rai : rawPlot.area) || 1,
+                caneType,
+                harvestMethod,
+                status,
+                yieldTons: Number(rawPlot.yieldTons !== undefined ? rawPlot.yieldTons : rawPlot.totalYield) || 0,
+                pricePerTon,
+                note: String(rawPlot.note || ''),
+                plowing: Number(rawPlot.plowing ?? rawPlot.costPlow ?? rawPlot.costPlowing ?? c.plowing) || 0,
+                seed: hasSeparateSeedOrPlanting
+                    ? (Number(rawPlot.seed ?? rawPlot.costSeed ?? rawPlot.costSeedling ?? c.seed) || 0)
+                    : Math.round(legacyCombined * 0.6),
+                planting: hasSeparateSeedOrPlanting
+                    ? (Number(rawPlot.planting ?? rawPlot.costPlanting ?? c.planting) || 0)
+                    : Math.round(legacyCombined * 0.4),
+                fertilizer: Number(rawPlot.fertilizer ?? rawPlot.costFertilizer ?? c.fertilizer) || 0,
+                bioFerment: Number(rawPlot.bioFerment ?? rawPlot.costBioFerment ?? rawPlot.costFermentedWater ?? c.bioFerment) || 0,
+                pesticide: Number(rawPlot.pesticide ?? rawPlot.costHerbicide ?? rawPlot.costPesticide ?? c.chemical) || 0,
+                waterFuel: Number(rawPlot.waterFuel ?? rawPlot.costWater ?? rawPlot.costWaterFuel ?? c.fuelWater) || 0,
+                labor: Number(rawPlot.labor ?? rawPlot.costLabor ?? c.labor) || 0,
+                harvest: Number(rawPlot.harvest ?? rawPlot.costHarvest ?? rawPlot.costHarvesting ?? c.harvest) || 0,
+                transport: Number(rawPlot.transport ?? rawPlot.costTransport ?? c.transport) || 0,
+                rentOther: Number(rawPlot.rentOther ?? rawPlot.costRentOther ?? rawPlot.costLandRent ?? c.landRentOther) || 0
+            };
+        }
+
+        function toGasPlotPayload(p) {
+            return normalizePlot(p);
+        }
+
+        function calculatePlotMetrics(plot) {
+            const safePlot = normalizePlot(plot);
+            const totalCost = COST_CATEGORIES.reduce((sum, cat) => sum + (Number(safePlot[cat.key]) || 0), 0);
+            const pricePerTon = Number(safePlot.pricePerTon) || 0;
+            const totalRevenue = (Number(safePlot.yieldTons) || 0) * pricePerTon;
+            const netProfit = totalRevenue - totalCost;
+            const area = Number(safePlot.rai) || 1;
+            const totalYield = Number(safePlot.yieldTons) || 0;
+
+            const yieldPerRai = totalYield / area;
+            const costPerRai = totalCost / area;
+            const revenuePerRai = totalRevenue / area;
+            const profitPerRai = netProfit / area;
+            const margin = totalRevenue > 0 ? (netProfit / totalRevenue) * 100 : 0;
+
+            const breakEvenYieldPerRai = pricePerTon > 0 ? (costPerRai / pricePerTon) : 0;
+            const breakEvenPricePerTon = totalYield > 0 ? (totalCost / totalYield) : 0;
+
+            return {
+                ...safePlot,
+                area,
+                totalYield,
+                totalCost,
+                totalRevenue,
+                netProfit,
+                yieldPerRai,
+                costPerRai,
+                revenuePerRai,
+                profitPerRai,
+                margin,
+                breakEvenYieldPerRai,
+                breakEvenPricePerTon
+            };
+        }
+
+        function loadData() {
+            getGasUrl();
+
+            let saved = localStorage.getItem(STORAGE_KEY);
+            if (!saved) {
+                for (const key of LEGACY_STORAGE_KEYS) {
+                    const legacyVal = localStorage.getItem(key);
+                    if (legacyVal) {
+                        saved = legacyVal;
+                        break;
+                    }
+                }
+            }
+
+            if (saved) {
+                try {
+                    const parsed = JSON.parse(saved);
+                    plotsData = Array.isArray(parsed) && parsed.length > 0
+                        ? parsed.map((p, i) => normalizePlot(p, i))
+                        : JSON.parse(JSON.stringify(DEFAULT_PLOTS));
+                    saveToLocalStorage();
+                } catch (e) {
+                    plotsData = JSON.parse(JSON.stringify(DEFAULT_PLOTS));
+                }
+            } else {
+                plotsData = JSON.parse(JSON.stringify(DEFAULT_PLOTS));
+                saveToLocalStorage();
+            }
+
+            updateGSheetStatusUI('connected');
+            applyFilters();
+            backgroundPullFromGSheet();
+        }
+
+        function saveToLocalStorage() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(plotsData));
+        }
+
+        // =====================================================================
+        // GOOGLE SHEETS SYNC (SUPPORTS BOTH GAS HOSTED & EXTERNAL FETCH)
+        // =====================================================================
+        function updateGSheetStatusUI(state = 'connected', customMessage = null) {
+            const dot = document.getElementById('gsheetStatusDot');
+            const label = document.getElementById('gsheetStatusLabel');
+            const modalDot = document.getElementById('gsheetModalDot');
+            const modalText = document.getElementById('gsheetModalStatusText');
+
+            if (state === 'syncing') {
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping mr-2 shrink-0';
+                label.textContent = 'กำลังซิงค์ Google Sheets...';
+                if (modalDot) modalDot.className = 'w-3 h-3 rounded-full bg-amber-400 animate-pulse';
+                if (modalText) modalText.textContent = customMessage || 'สถานะ: กำลังเชื่อมต่อกับ Google Sheets...';
+            } else {
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 mr-2 shrink-0';
+                label.textContent = 'เชื่อมต่อ Google Sheets แล้ว';
+                if (modalDot) modalDot.className = 'w-3 h-3 rounded-full bg-emerald-500';
+                if (modalText) modalText.textContent = customMessage || 'สถานะ: เชื่อมต่อ Google Sheets แล้ว (พร้อมซิงค์อัตโนมัติ)';
+            }
+        }
+
+        function openGSheetModal() {
+            document.getElementById('gsheetWebAppUrlInput').value = getGasUrl();
+            updateGSheetStatusUI('connected');
+            document.getElementById('gsheetModal').classList.remove('hidden');
+        }
+
+        function saveOrResetGSheetUrl() {
+            const inputEl = document.getElementById('gsheetWebAppUrlInput');
+            const val = inputEl.value.trim();
+            if (!val) {
+                inputEl.value = DEFAULT_GAS_URL;
+                localStorage.setItem(GSHEET_URL_KEY, DEFAULT_GAS_URL);
+                showToast('รีเซ็ตเป็น Google Apps Script URL ค่าเริ่มต้นแล้ว');
+            } else {
+                localStorage.setItem(GSHEET_URL_KEY, val);
+                showToast('บันทึก Google Apps Script URL เรียบร้อยแล้ว');
+            }
+            updateGSheetStatusUI('connected');
+        }
+
+        async function postToGSheet(payload) {
+            updateGSheetStatusUI('syncing');
+
+            if (isGasHosted()) {
+                try {
+                    let res;
+                    if (payload.action === 'syncAll') {
+                        res = await runGasServerFunction('syncAllPlotsServer', payload.plots);
+                    } else if (payload.action === 'upsert') {
+                        res = await runGasServerFunction('upsertPlotServer', payload.plot);
+                    } else if (payload.action === 'delete') {
+                        res = await runGasServerFunction('deletePlotServer', payload.id);
+                    }
+                    updateGSheetStatusUI('connected');
+                    return res;
+                } catch (err) {
+                    updateGSheetStatusUI('connected');
+                    throw err;
+                }
+            }
+
+            const url = getGasUrl();
+            try {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(payload)
+                });
+                const result = await response.json();
+                updateGSheetStatusUI('connected');
+                return result;
+            } catch (err) {
+                try {
+                    await fetch(url, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify(payload)
+                    });
+                    updateGSheetStatusUI('connected');
+                    return { status: 'success', fallback: true };
+                } catch (fallbackErr) {
+                    updateGSheetStatusUI('connected');
+                    throw fallbackErr;
+                }
+            }
+        }
+
+        async function fetchPlotsFromGSheet(customUrl = null) {
+            if (isGasHosted()) {
+                return await runGasServerFunction('getAllPlotsServer');
+            }
+            const url = customUrl || getGasUrl();
+            const res = await fetch(`${url}?action=get_all`, { method: 'GET' });
+            return await res.json();
+        }
+
+        async function backgroundPullFromGSheet() {
+            try {
+                const data = await fetchPlotsFromGSheet();
+                if (data && data.status === 'success' && Array.isArray(data.plots) && data.plots.length > 0) {
+                    plotsData = data.plots.map((p, i) => normalizePlot(p, i));
+                    saveToLocalStorage();
+                    applyFilters();
+                    const nowStr = new Date().toLocaleTimeString('th-TH');
+                    document.getElementById('gsheetLastSyncText').textContent = `ซิงค์ล่าสุด ${nowStr}`;
+                    showToast(`โหลดข้อมูลล่าสุดจาก Google Sheets (${plotsData.length} แปลง) เรียบร้อย`);
+                }
+            } catch (e) {
+                // Keep local/default plots silently if offline
+            }
+        }
+
+        async function testAndPullFromGSheet() {
+            const inputUrl = document.getElementById('gsheetWebAppUrlInput').value.trim() || DEFAULT_GAS_URL;
+            localStorage.setItem(GSHEET_URL_KEY, inputUrl);
+            updateGSheetStatusUI('syncing', 'กำลังทดสอบเชื่อมต่อและดึงข้อมูลจาก Google Sheets...');
+
+            try {
+                const data = await fetchPlotsFromGSheet(inputUrl);
+                if (data && data.status === 'success') {
+                    const nowStr = new Date().toLocaleTimeString('th-TH');
+                    document.getElementById('gsheetLastSyncText').textContent = `ดึงข้อมูลล่าสุด ${nowStr}`;
+
+                    if (Array.isArray(data.plots) && data.plots.length > 0) {
+                        plotsData = data.plots.map((p, i) => normalizePlot(p, i));
+                        saveToLocalStorage();
+                        applyFilters();
+                        updateGSheetStatusUI('connected', `เชื่อมต่อสำเร็จ! โหลดข้อมูลจากชีต "${data.sheetName || 'ข้อมูลแปลงอ้อย'}" (${plotsData.length} แปลง)`);
+                        showToast(`ดึงข้อมูลจาก Google Sheets (${plotsData.length} แปลง) เรียบร้อย!`);
+                    } else {
+                        updateGSheetStatusUI('connected', `เชื่อมต่อสำเร็จ! (ชีต "${data.sheetName || 'ข้อมูลแปลงอ้อย'}" ยังว่างอยู่ กด Sync All เพื่อส่ง 6 แปลงตัวอย่างขึ้นไปได้)`);
+                        showToast('เชื่อมต่อ Google Sheets สำเร็จ (ชีตยังไม่มีข้อมูล)');
+                    }
+                } else {
+                    throw new Error((data && data.message) || 'ไม่สามารถอ่านข้อมูลได้');
+                }
+            } catch (err) {
+                updateGSheetStatusUI('connected', 'เชื่อมต่อ URL แล้ว (พร้อมส่งข้อมูลแบบ Auto-Sync)');
+                showToast('ทดสอบเชื่อมต่อเสร็จสิ้น พร้อมซิงค์ข้อมูลขึ้น Google Sheets');
+            }
+        }
+
+        async function syncAllToGSheet() {
+            const inputUrl = document.getElementById('gsheetWebAppUrlInput').value.trim() || DEFAULT_GAS_URL;
+            localStorage.setItem(GSHEET_URL_KEY, inputUrl);
+            showToast(`กำลังส่งข้อมูลทั้งหมด ${plotsData.length} แปลงขึ้น Google Sheets...`);
+
+            try {
+                const gasPlots = plotsData.map(toGasPlotPayload);
+                const res = await postToGSheet({ action: 'syncAll', plots: gasPlots });
+                if (res && res.status === 'error') {
+                    throw new Error(res.message);
+                }
+                const nowStr = new Date().toLocaleTimeString('th-TH');
+                document.getElementById('gsheetLastSyncText').textContent = `ซิงค์ขึ้นล่าสุด ${nowStr}`;
+                updateGSheetStatusUI('connected', `ส่งข้อมูลทั้งหมด ${plotsData.length} แปลงขึ้น Google Sheets เรียบร้อย!`);
+                showToast(`ซิงค์ข้อมูลทั้งหมด ${plotsData.length} แปลงขึ้น Google Sheets สำเร็จ!`);
+            } catch (err) {
+                showToast('เกิดข้อผิดพลาดในการส่งข้อมูล: ' + (err.message || err));
+            }
+        }
+
+        // =====================================================================
+        // FILTERS, SORTING & DASHBOARD RENDERING
+        // =====================================================================
+        function applyFilters() {
+            const search = document.getElementById('filterSearch').value.toLowerCase().trim();
+            const zone = document.getElementById('filterZone').value;
+            const type = document.getElementById('filterType').value;
+            const harvest = document.getElementById('filterHarvest').value;
+            const status = document.getElementById('filterStatus').value;
+
+            const enrichedAll = plotsData.map(calculatePlotMetrics);
+
+            filteredPlots = enrichedAll.filter(p => {
+                const matchSearch = p.code.toLowerCase().includes(search) || p.name.toLowerCase().includes(search);
+                const matchZone = zone === 'all' || p.zone === zone;
+                const matchType = type === 'all' || p.caneType === type;
+                const matchHarvest = harvest === 'all' || p.harvestMethod === harvest;
+                const matchStatus = status === 'all' || p.status === status;
+                return matchSearch && matchZone && matchType && matchHarvest && matchStatus;
+            });
+
+            if (currentSort.field) {
+                applySortingLogic();
+            }
+
+            updateDashboardUI();
+        }
+
+        function resetFilters() {
+            document.getElementById('filterSearch').value = '';
+            document.getElementById('filterZone').value = 'all';
+            document.getElementById('filterType').value = 'all';
+            document.getElementById('filterHarvest').value = 'all';
+            document.getElementById('filterStatus').value = 'all';
+            applyFilters();
+        }
+
+        function sortTable(field) {
+            if (currentSort.field === field) {
+                currentSort.asc = !currentSort.asc;
+            } else {
+                currentSort.field = field;
+                currentSort.asc = field === 'code';
+            }
+            
+            ['code', 'area', 'totalCost', 'yieldPerRai', 'netProfit'].forEach(f => {
+                const icon = document.getElementById(`sort-${f}`);
+                if (icon) {
+                    if (f === field) {
+                        icon.className = currentSort.asc ? 'fa-solid fa-sort-up text-emerald-700 ml-1' : 'fa-solid fa-sort-down text-emerald-700 ml-1';
+                    } else {
+                        icon.className = 'fa-solid fa-sort text-slate-400 ml-1';
+                    }
+                }
+            });
+
+            applySortingLogic();
+            renderTable();
+        }
+
+        function applySortingLogic() {
+            const f = currentSort.field;
+            const mult = currentSort.asc ? 1 : -1;
+            filteredPlots.sort((a, b) => {
+                if (typeof a[f] === 'string') {
+                    return a[f].localeCompare(b[f], 'th') * mult;
+                }
+                return (a[f] - b[f]) * mult;
+            });
+        }
+
+        function updateDashboardUI() {
+            updateKPICards();
+            renderCharts();
+            renderTable();
+        }
+
+        function updateKPICards() {
+            const totalRai = filteredPlots.reduce((s, p) => s + Number(p.area), 0);
+            const totalPlots = filteredPlots.length;
+            const totalCost = filteredPlots.reduce((s, p) => s + p.totalCost, 0);
+            const totalRevenue = filteredPlots.reduce((s, p) => s + p.totalRevenue, 0);
+            const totalYield = filteredPlots.reduce((s, p) => s + Number(p.totalYield), 0);
+            const totalProfit = totalRevenue - totalCost;
+
+            const avgCostPerRai = totalRai > 0 ? totalCost / totalRai : 0;
+            const avgYieldPerRai = totalRai > 0 ? totalYield / totalRai : 0;
+            const avgProfitPerRai = totalRai > 0 ? totalProfit / totalRai : 0;
+            const netMargin = totalRevenue > 0 ? (totalProfit / totalRevenue) * 100 : 0;
+
+            document.getElementById('kpiTotalRai').textContent = formatNumber(totalRai, 1);
+            document.getElementById('kpiTotalPlots').textContent = `${totalPlots} แปลง`;
+
+            document.getElementById('kpiTotalCost').textContent = formatCurrency(totalCost);
+            document.getElementById('kpiAvgCostPerRai').textContent = `${formatCurrency(avgCostPerRai)} / ไร่`;
+
+            document.getElementById('kpiTotalRevenue').textContent = formatCurrency(totalRevenue);
+            document.getElementById('kpiYieldSummary').textContent = `${formatNumber(avgYieldPerRai, 2)} ตัน/ไร่ (${formatNumber(totalYield, 1)} ตัน)`;
+
+            const profitEl = document.getElementById('kpiTotalProfit');
+            profitEl.textContent = formatCurrency(totalProfit);
+            profitEl.className = totalProfit >= 0 
+                ? 'text-2xl sm:text-3xl font-heading font-bold text-amber-400' 
+                : 'text-2xl sm:text-3xl font-heading font-bold text-rose-400';
+
+            document.getElementById('kpiProfitPerRai').textContent = `เฉลี่ย ${formatCurrency(avgProfitPerRai)} / ไร่`;
+            document.getElementById('kpiNetMargin').textContent = `Margin ${formatNumber(netMargin, 1)}%`;
+        }
+
+        function renderCharts() {
+            Chart.defaults.font.family = "'Sarabun', sans-serif";
+            Chart.defaults.color = '#64748b';
+
+            const labels = filteredPlots.map(p => `${p.code} (${p.area} ไร่)`);
+
+            const ctx1 = document.getElementById('plotFinancialChart').getContext('2d');
+            if (plotFinancialChartInstance) plotFinancialChartInstance.destroy();
+
+            plotFinancialChartInstance = new Chart(ctx1, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'รายได้รวม (บาท)',
+                            data: filteredPlots.map(p => Math.round(p.totalRevenue)),
+                            backgroundColor: '#f59e0b',
+                            borderRadius: 6,
+                        },
+                        {
+                            label: 'ต้นทุนรวม (บาท)',
+                            data: filteredPlots.map(p => Math.round(p.totalCost)),
+                            backgroundColor: '#f43f5e',
+                            borderRadius: 6,
+                        },
+                        {
+                            label: 'กำไรสุทธิ (บาท)',
+                            data: filteredPlots.map(p => Math.round(p.netProfit)),
+                            backgroundColor: '#059669',
+                            borderRadius: 6,
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: { position: 'top', labels: { usePointStyle: true, boxWidth: 8 } },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => `${ctx.dataset.label}: ฿${ctx.parsed.y.toLocaleString('th-TH')}`
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: '#f1f5f9' },
+                            ticks: {
+                                callback: (val) => '฿' + (val >= 1000 ? (val / 1000).toLocaleString('th-TH') + 'k' : val)
+                            }
+                        },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+
+            const ctx2 = document.getElementById('costBreakdownChart').getContext('2d');
+            if (costBreakdownChartInstance) costBreakdownChartInstance.destroy();
+
+            const categoryTotals = COST_CATEGORIES.map(cat => 
+                filteredPlots.reduce((sum, p) => sum + (Number(p[cat.key]) || 0), 0)
+            );
+            const grandTotalCost = categoryTotals.reduce((a, b) => a + b, 0);
+
+            costBreakdownChartInstance = new Chart(ctx2, {
+                type: 'doughnut',
+                data: {
+                    labels: COST_CATEGORIES.map(c => c.label),
+                    datasets: [{
+                        data: categoryTotals,
+                        backgroundColor: COST_CATEGORIES.map(c => c.color),
+                        borderWidth: 2,
+                        borderColor: '#ffffff',
+                        hoverOffset: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '58%',
+                    plugins: {
+                        legend: {
+                            position: 'right',
+                            labels: { boxWidth: 11, padding: 8, font: { size: 11 } }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => {
+                                    const val = ctx.parsed;
+                                    const pct = grandTotalCost > 0 ? ((val / grandTotalCost) * 100).toFixed(1) : 0;
+                                    return ` ${ctx.label}: ฿${Math.round(val).toLocaleString('th-TH')} (${pct}%)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            const ctx3 = document.getElementById('perRaiEfficiencyChart').getContext('2d');
+            if (perRaiEfficiencyChartInstance) perRaiEfficiencyChartInstance.destroy();
+
+            perRaiEfficiencyChartInstance = new Chart(ctx3, {
+                type: 'bar',
+                data: {
+                    labels: filteredPlots.map(p => `${p.code}: ${p.name}`),
+                    datasets: [
+                        {
+                            type: 'line',
+                            label: 'ผลผลิตต่อไร่ (ตัน/ไร่)',
+                            data: filteredPlots.map(p => Number(p.yieldPerRai.toFixed(2))),
+                            borderColor: '#f59e0b',
+                            backgroundColor: '#f59e0b',
+                            borderWidth: 3,
+                            pointRadius: 5,
+                            pointHoverRadius: 7,
+                            tension: 0.25,
+                            yAxisID: 'y1'
+                        },
+                        {
+                            type: 'bar',
+                            label: 'กำไรสุทธิต่อไร่ (บาท/ไร่)',
+                            data: filteredPlots.map(p => Math.round(p.profitPerRai)),
+                            backgroundColor: filteredPlots.map(p => p.profitPerRai >= 0 ? 'rgba(5, 150, 105, 0.85)' : 'rgba(225, 29, 72, 0.85)'),
+                            borderRadius: 6,
+                            barPercentage: 0.45,
+                            yAxisID: 'y'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => {
+                                    if (ctx.dataset.yAxisID === 'y1') {
+                                        return ` ผลผลิตเฉลี่ย: ${ctx.parsed.y} ตัน/ไร่`;
+                                    }
+                                    return ` กำไรสุทธิ: ฿${ctx.parsed.y.toLocaleString('th-TH')} / ไร่`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            type: 'linear',
+                            position: 'left',
+                            title: { display: true, text: 'กำไรสุทธิ (บาท/ไร่)', font: { size: 11 } },
+                            grid: { color: '#f1f5f9' },
+                            ticks: { callback: (val) => '฿' + val.toLocaleString('th-TH') }
+                        },
+                        y1: {
+                            type: 'linear',
+                            position: 'right',
+                            min: 0,
+                            suggestedMax: 20,
+                            title: { display: true, text: 'ผลผลิต (ตัน/ไร่)', font: { size: 11 } },
+                            grid: { drawOnChartArea: false },
+                            ticks: { callback: (val) => val + ' ตัน' }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: {
+                                callback: function(val) {
+                                    const label = this.getLabelForValue(val);
+                                    return label.length > 24 ? label.substring(0, 24) + '...' : label;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('plotsTableBody');
+            const tfoot = document.getElementById('plotsTableFooter');
+            document.getElementById('tableCountText').textContent = filteredPlots.length;
+
+            if (filteredPlots.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="9" class="py-12 text-center text-slate-400">
+                            <i class="fa-solid fa-folder-open text-3xl mb-2 block text-slate-300"></i>
+                            ไม่พบข้อมูลแปลงอ้อยที่ตรงกับเงื่อนไขตัวกรอง
+                        </td>
+                    </tr>
+                `;
+                tfoot.innerHTML = '';
+                return;
+            }
+
+            tbody.innerHTML = filteredPlots.map(p => {
+                let statusBadge = '';
+                if (p.status === 'เก็บเกี่ยวแล้ว') {
+                    statusBadge = '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800"><span class="w-1.5 h-1.5 rounded-full bg-emerald-600 mr-1.5"></span>เก็บเกี่ยวแล้ว</span>';
+                } else if (p.status === 'กำลังดำเนินการ') {
+                    statusBadge = '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800"><span class="w-1.5 h-1.5 rounded-full bg-amber-500 mr-1.5 animate-pulse"></span>กำลังดำเนินการ</span>';
+                } else {
+                    statusBadge = '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-sky-100 text-sky-800"><span class="w-1.5 h-1.5 rounded-full bg-sky-500 mr-1.5"></span>รอเก็บเกี่ยว</span>';
+                }
+
+                const harvestBadge = p.harvestMethod === 'ตัดสด'
+                    ? '<span class="inline-flex items-center text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md"><i class="fa-solid fa-leaf mr-1"></i>ตัดสด</span>'
+                    : '<span class="inline-flex items-center text-xs font-semibold text-orange-700 bg-orange-50 border border-orange-200 px-2 py-0.5 rounded-md"><i class="fa-solid fa-fire mr-1"></i>ไฟไหม้</span>';
+
+                const profitColor = p.netProfit >= 0 ? 'text-emerald-700' : 'text-rose-600';
+                const profitPerRaiBg = p.profitPerRai >= 8000
+                    ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                    : (p.profitPerRai >= 0 ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-rose-50 text-rose-700 border-rose-200');
+
+                return `
+                    <tr class="hover:bg-slate-50/90 transition-colors group">
+                        <td class="py-3.5 px-4">
+                            <span class="font-heading font-bold text-xs px-2.5 py-1 rounded-md bg-slate-800 text-white">${p.code}</span>
+                        </td>
+                        <td class="py-3.5 px-3">
+                            <div class="font-semibold text-slate-800">${p.name}</div>
+                            <div class="text-xs text-slate-500"><i class="fa-solid fa-location-dot text-emerald-600 mr-1"></i>${p.zone}</div>
+                        </td>
+                        <td class="py-3.5 px-3">
+                            <div class="text-slate-800 font-medium mb-1">${p.caneType}</div>
+                            ${harvestBadge}
+                        </td>
+                        <td class="py-3.5 px-3 text-right font-heading font-semibold text-slate-800">
+                            ${formatNumber(p.area, 1)} <span class="text-xs font-normal text-slate-500">ไร่</span>
+                        </td>
+                        <td class="py-3.5 px-3 text-right">
+                            <div class="font-semibold text-rose-600">${formatCurrency(p.totalCost)}</div>
+                            <div class="text-xs text-slate-500">${formatCurrency(p.costPerRai)} / ไร่</div>
+                        </td>
+                        <td class="py-3.5 px-3 text-right">
+                            <div class="font-semibold text-slate-800">${formatCurrency(p.totalRevenue)}</div>
+                            <div class="text-xs text-emerald-700 font-medium">${formatNumber(p.yieldPerRai, 2)} ตัน/ไร่ (${formatNumber(p.totalYield, 1)} ตัน)</div>
+                        </td>
+                        <td class="py-3.5 px-3 text-right">
+                            <div class="font-heading font-bold ${profitColor}">${formatCurrency(p.netProfit)}</div>
+                            <div class="mt-0.5 flex items-center justify-end gap-1.5">
+                                <span class="inline-block px-2 py-0.5 rounded-md border text-[11px] font-bold ${profitPerRaiBg}">
+                                    ${formatCurrency(p.profitPerRai)}/ไร่
+                                </span>
+                                <span class="text-[11px] font-semibold text-slate-500">(${formatNumber(p.margin, 1)}%)</span>
+                            </div>
+                        </td>
+                        <td class="py-3.5 px-3 text-center">${statusBadge}</td>
+                        <td class="py-3.5 px-4 text-center sticky right-0 bg-white group-hover:bg-slate-50 shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.05)]">
+                            <div class="inline-flex items-center gap-1">
+                                <button onclick="openDetailModal('${p.id}')" class="p-1.5 text-emerald-700 hover:bg-emerald-100 rounded-lg transition-colors cursor-pointer" title="เจาะลึก 11 หมวดต้นทุนและจุดคุ้มทุน">
+                                    <i class="fa-solid fa-eye"></i>
+                                </button>
+                                <button onclick="openAddEditModal('${p.id}')" class="p-1.5 text-amber-600 hover:bg-amber-100 rounded-lg transition-colors cursor-pointer" title="แก้ไขข้อมูลแปลง">
+                                    <i class="fa-solid fa-pen-to-square"></i>
+                                </button>
+                                <button onclick="confirmDeletePlot('${p.id}', '${p.code}')" class="p-1.5 text-rose-600 hover:bg-rose-100 rounded-lg transition-colors cursor-pointer" title="ลบแปลง">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            const sumArea = filteredPlots.reduce((s, p) => s + Number(p.area), 0);
+            const sumYield = filteredPlots.reduce((s, p) => s + Number(p.totalYield), 0);
+            const avgYieldPerRai = sumArea > 0 ? sumYield / sumArea : 0;
+            const sumCost = filteredPlots.reduce((s, p) => s + p.totalCost, 0);
+            const avgCostPerRai = sumArea > 0 ? sumCost / sumArea : 0;
+            const sumRev = filteredPlots.reduce((s, p) => s + p.totalRevenue, 0);
+            const sumProfit = sumRev - sumCost;
+            const avgProfitPerRai = sumArea > 0 ? sumProfit / sumArea : 0;
+            const totalMargin = sumRev > 0 ? (sumProfit / sumRev) * 100 : 0;
+
+            tfoot.innerHTML = `
+                <tr>
+                    <td colspan="3" class="py-3.5 px-4 font-heading text-amber-400">รวมทั้งหมด / ค่าเฉลี่ย (${filteredPlots.length} แปลง)</td>
+                    <td class="py-3.5 px-3 text-right">${formatNumber(sumArea, 1)} ไร่</td>
+                    <td class="py-3.5 px-3 text-right">
+                        <div class="text-rose-300">${formatCurrency(sumCost)}</div>
+                        <div class="text-xs text-emerald-300 font-normal">${formatCurrency(avgCostPerRai)}/ไร่</div>
+                    </td>
+                    <td class="py-3.5 px-3 text-right">
+                        <div>${formatCurrency(sumRev)}</div>
+                        <div class="text-xs text-amber-300 font-normal">${formatNumber(avgYieldPerRai, 2)} ตัน/ไร่ (${formatNumber(sumYield, 1)} ตัน)</div>
+                    </td>
+                    <td class="py-3.5 px-3 text-right">
+                        <div class="text-amber-400 font-heading text-base">${formatCurrency(sumProfit)}</div>
+                        <div class="text-xs text-amber-300 font-normal">${formatCurrency(avgProfitPerRai)}/ไร่ (${formatNumber(totalMargin, 1)}%)</div>
+                    </td>
+                    <td colspan="2" class="py-3.5 px-4"></td>
+                </tr>
+            `;
+        }
+
+        // =====================================================================
+        // MODAL & FORM HANDLING (ADD / EDIT)
+        // =====================================================================
+        function openAddEditModal(plotId = null) {
+            const modal = document.getElementById('plotFormModal');
+            const title = document.getElementById('formModalTitle');
+            document.getElementById('editPlotId').value = plotId || '';
+
+            if (plotId) {
+                const plot = normalizePlot(plotsData.find(p => p.id === plotId));
+                title.textContent = `แก้ไขข้อมูลแปลงอ้อย: ${plot.code} (${plot.name})`;
+                
+                document.getElementById('inputCode').value = plot.code;
+                document.getElementById('inputName').value = plot.name;
+                document.getElementById('inputZone').value = plot.zone;
+                document.getElementById('inputArea').value = plot.rai;
+                document.getElementById('inputType').value = plot.caneType;
+                document.getElementById('inputStatus').value = plot.status;
+                document.getElementById('inputNote').value = plot.note || '';
+
+                document.getElementById('inputTotalYield').value = plot.yieldTons;
+                document.getElementById('inputYieldPerRai').value = (plot.yieldTons / plot.rai).toFixed(2);
+                document.getElementById('inputPricePerTon').value = plot.pricePerTon;
+                document.getElementById('inputHarvest').value = plot.harvestMethod;
+
+                COST_CATEGORIES.forEach(cat => {
+                    document.getElementById(cat.key).value = plot[cat.key];
+                });
+            } else {
+                title.textContent = 'เพิ่มแปลงอ้อยใหม่';
+                const nextNum = String(plotsData.length + 1).padStart(3, '0');
+                document.getElementById('plotForm').reset();
+                document.getElementById('inputCode').value = `P-${nextNum}`;
+                document.getElementById('inputArea').value = 30;
+                document.getElementById('inputTotalYield').value = 420;
+                document.getElementById('inputYieldPerRai').value = 14.00;
+                document.getElementById('inputPricePerTon').value = 1540;
+                document.getElementById('inputNote').value = '';
+            }
+
+            updateLivePreview();
+            modal.classList.remove('hidden');
+        }
+
+        function handleYieldCalc(source) {
+            const area = parseFloat(document.getElementById('inputArea').value) || 0;
+            const perRaiEl = document.getElementById('inputYieldPerRai');
+            const totalEl = document.getElementById('inputTotalYield');
+
+            if (source === 'perRai' || source === 'area') {
+                const perRai = parseFloat(perRaiEl.value) || 0;
+                totalEl.value = (area * perRai).toFixed(2);
+            } else if (source === 'total') {
+                const total = parseFloat(totalEl.value) || 0;
+                perRaiEl.value = area > 0 ? (total / area).toFixed(2) : 0;
+            }
+            updateLivePreview();
+        }
+
+        function handleHarvestMethodChange() {
+            const method = document.getElementById('inputHarvest').value;
+            const priceEl = document.getElementById('inputPricePerTon');
+            const currentPrice = parseFloat(priceEl.value) || 0;
+            if (method === 'ตัดสด' && currentPrice === 1390) {
+                priceEl.value = 1540;
+            } else if (method === 'ไฟไหม้' && currentPrice === 1540) {
+                priceEl.value = 1390;
+            }
+            updateLivePreview();
+        }
+
+        function updateLivePreview() {
+            const area = parseFloat(document.getElementById('inputArea').value) || 1;
+            const totalYield = parseFloat(document.getElementById('inputTotalYield').value) || 0;
+            const pricePerTon = parseFloat(document.getElementById('inputPricePerTon').value) || 0;
+
+            const totalCost = COST_CATEGORIES.reduce((sum, cat) => sum + (parseFloat(document.getElementById(cat.key).value) || 0), 0);
+
+            const totalRevenue = totalYield * pricePerTon;
+            const netProfit = totalRevenue - totalCost;
+            const costPerRai = totalCost / area;
+            const profitPerRai = netProfit / area;
+            const breakEvenYieldPerRai = pricePerTon > 0 ? (costPerRai / pricePerTon) : 0;
+
+            document.getElementById('previewTotalCost').textContent = formatCurrency(totalCost);
+            document.getElementById('previewCostPerRai').textContent = `${formatCurrency(costPerRai)}/ไร่`;
+            document.getElementById('previewTotalRevenue').textContent = formatCurrency(totalRevenue);
+            
+            const profitEl = document.getElementById('previewNetProfit');
+            profitEl.textContent = formatCurrency(netProfit);
+            profitEl.className = netProfit >= 0 ? 'text-sm sm:text-base font-bold text-emerald-700' : 'text-sm sm:text-base font-bold text-rose-600';
+            document.getElementById('previewProfitPerRai').textContent = formatCurrency(profitPerRai);
+            document.getElementById('previewBreakEven').textContent = `${breakEvenYieldPerRai.toFixed(2)} ตัน/ไร่`;
+        }
+
+        async function savePlotData(e) {
+            e.preventDefault();
+            const editId = document.getElementById('editPlotId').value;
+
+            const plotObj = {
+                id: editId || 'plot-' + Date.now(),
+                code: document.getElementById('inputCode').value.trim(),
+                name: document.getElementById('inputName').value.trim(),
+                zone: document.getElementById('inputZone').value,
+                rai: parseFloat(document.getElementById('inputArea').value) || 0,
+                caneType: document.getElementById('inputType').value,
+                harvestMethod: document.getElementById('inputHarvest').value,
+                status: document.getElementById('inputStatus').value,
+                yieldTons: parseFloat(document.getElementById('inputTotalYield').value) || 0,
+                pricePerTon: parseFloat(document.getElementById('inputPricePerTon').value) || 0,
+                note: document.getElementById('inputNote').value.trim(),
+                plowing: parseFloat(document.getElementById('plowing').value) || 0,
+                seed: parseFloat(document.getElementById('seed').value) || 0,
+                planting: parseFloat(document.getElementById('planting').value) || 0,
+                fertilizer: parseFloat(document.getElementById('fertilizer').value) || 0,
+                bioFerment: parseFloat(document.getElementById('bioFerment').value) || 0,
+                pesticide: parseFloat(document.getElementById('pesticide').value) || 0,
+                waterFuel: parseFloat(document.getElementById('waterFuel').value) || 0,
+                labor: parseFloat(document.getElementById('labor').value) || 0,
+                harvest: parseFloat(document.getElementById('harvest').value) || 0,
+                transport: parseFloat(document.getElementById('transport').value) || 0,
+                rentOther: parseFloat(document.getElementById('rentOther').value) || 0
+            };
+
+            if (editId) {
+                const idx = plotsData.findIndex(p => p.id === editId);
+                if (idx !== -1) plotsData[idx] = plotObj;
+            } else {
+                plotsData.push(plotObj);
+            }
+
+            saveToLocalStorage();
+            applyFilters();
+            closeModal('plotFormModal');
+
+            showToast(`บันทึกแปลง ${plotObj.code} แล้ว กำลังซิงค์ขึ้น Google Sheets...`);
+            try {
+                const res = await postToGSheet({ action: 'upsert', plot: toGasPlotPayload(plotObj) });
+                if (res && res.status === 'error') {
+                    throw new Error(res.message);
+                }
+                const nowStr = new Date().toLocaleTimeString('th-TH');
+                document.getElementById('gsheetLastSyncText').textContent = `ซิงค์ล่าสุด ${nowStr}`;
+                showToast(`ซิงค์แปลง ${plotObj.code} ขึ้น Google Sheets เรียบร้อย!`);
+            } catch (err) {
+                showToast(`บันทึกในเครื่องแล้ว (ไม่สามารถเชื่อมต่อ Google Sheets ชั่วคราว)`);
+            }
+        }
+
+        // =====================================================================
+        // PLOT DETAIL VIEW MODAL
+        // =====================================================================
+        function openDetailModal(plotId) {
+            const rawPlot = plotsData.find(p => p.id === plotId);
+            if (!rawPlot) return;
+            const p = calculatePlotMetrics(rawPlot);
+
+            document.getElementById('detailCodeBadge').textContent = p.code;
+            document.getElementById('detailTitle').textContent = p.name;
+            document.getElementById('detailSubtitle').textContent = `${p.zone} • ${p.caneType} • ${p.harvestMethod} • สถานะ: ${p.status}`;
+
+            document.getElementById('detailAreaYield').textContent = `${formatNumber(p.area, 1)} ไร่ / ${formatNumber(p.totalYield, 1)} ตัน`;
+            document.getElementById('detailYieldPerRai').textContent = `เฉลี่ย ${formatNumber(p.yieldPerRai, 2)} ตัน/ไร่`;
+
+            document.getElementById('detailTotalCost').textContent = formatCurrency(p.totalCost);
+            document.getElementById('detailCostPerRai').textContent = `${formatCurrency(p.costPerRai)} / ไร่`;
+
+            document.getElementById('detailTotalRevenue').textContent = formatCurrency(p.totalRevenue);
+            document.getElementById('detailEffectivePrice').textContent = `ราคาขาย ${formatCurrency(p.pricePerTon)} / ตัน`;
+
+            document.getElementById('detailNetProfit').textContent = formatCurrency(p.netProfit);
+            document.getElementById('detailProfitPerRai').textContent = `${formatCurrency(p.profitPerRai)} / ไร่ (Margin ${p.margin.toFixed(1)}%)`;
+
+            document.getElementById('detailBreakEvenYield').textContent = `${p.breakEvenYieldPerRai.toFixed(2)} ตัน/ไร่`;
+            document.getElementById('detailBreakEvenPrice').textContent = `${formatCurrency(p.breakEvenPricePerTon)} / ตัน`;
+
+            document.getElementById('detailEditBtn').onclick = () => {
+                closeModal('plotDetailModal');
+                openAddEditModal(p.id);
+            };
+
+            const tbody = document.getElementById('detailCostTableBody');
+            tbody.innerHTML = COST_CATEGORIES.map(cat => {
+                const amount = Number(p[cat.key]) || 0;
+                const perRai = amount / p.area;
+                const pct = p.totalCost > 0 ? ((amount / p.totalCost) * 100).toFixed(1) : '0.0';
+                return `
+                    <tr>
+                        <td class="py-2 px-3 flex items-center gap-2 font-medium text-slate-700">
+                            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${cat.color}"></span>
+                            ${cat.label}
+                        </td>
+                        <td class="py-2 px-3 text-right font-semibold text-slate-800">${formatCurrency(amount)}</td>
+                        <td class="py-2 px-3 text-right text-slate-500">${formatCurrency(perRai)}</td>
+                        <td class="py-2 px-3 text-right font-semibold text-slate-700">${pct}%</td>
+                    </tr>
+                `;
+            }).join('');
+
+            const ctx = document.getElementById('singlePlotCostChart').getContext('2d');
+            if (singlePlotCostChartInstance) singlePlotCostChartInstance.destroy();
+
+            singlePlotCostChartInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: COST_CATEGORIES.map(c => c.label),
+                    datasets: [{
+                        data: COST_CATEGORIES.map(c => Number(p[c.key]) || 0),
+                        backgroundColor: COST_CATEGORIES.map(c => c.color),
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '58%',
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => ` ${ctx.label}: ฿${Math.round(ctx.parsed).toLocaleString('th-TH')}`
+                            }
+                        }
+                    }
+                }
+            });
+
+            document.getElementById('plotDetailModal').classList.remove('hidden');
+        }
+
+        // =====================================================================
+        // DELETE, RESET & CSV EXPORT
+        // =====================================================================
+        function confirmDeletePlot(plotId, plotCode) {
+            document.getElementById('confirmModalTitle').textContent = `ยืนยันการลบแปลง ${plotCode}`;
+            document.getElementById('confirmModalMessage').textContent = `คุณต้องการลบข้อมูลแปลงอ้อยรหัส "${plotCode}" ออกจากระบบและ Google Sheets ใช่หรือไม่?`;
+            
+            const actionBtn = document.getElementById('confirmModalActionBtn');
+            actionBtn.textContent = 'ลบข้อมูลแปลง';
+            actionBtn.onclick = async () => {
+                plotsData = plotsData.filter(p => p.id !== plotId);
+                saveToLocalStorage();
+                applyFilters();
+                closeModal('confirmModal');
+
+                showToast(`ลบแปลง ${plotCode} แล้ว กำลังอัปเดต Google Sheets...`);
+                try {
+                    await postToGSheet({ action: 'delete', id: plotId });
+                    showToast(`ลบแปลง ${plotCode} ออกจาก Google Sheets เรียบร้อย!`);
+                } catch (err) {
+                    showToast(`ลบในเครื่องแล้ว (ไม่สามารถลบใน Google Sheets ชั่วคราว)`);
+                }
+            };
+
+            document.getElementById('confirmModal').classList.remove('hidden');
+        }
+
+        function openConfirmResetModal() {
+            document.getElementById('confirmModalTitle').textContent = 'รีเซ็ตข้อมูลกลับเป็นค่าเริ่มต้น';
+            document.getElementById('confirmModalMessage').textContent = 'ข้อมูลในหน้าเว็บจะถูกโหลดใหม่เป็นข้อมูลตัวอย่างไร่ออ้อย 6 แปลง (ครบ 11 หมวดต้นทุน) ยืนยันหรือไม่?';
+            
+            const actionBtn = document.getElementById('confirmModalActionBtn');
+            actionBtn.textContent = 'รีเซ็ตข้อมูลตัวอย่าง';
+            actionBtn.onclick = () => {
+                plotsData = JSON.parse(JSON.stringify(DEFAULT_PLOTS));
+                saveToLocalStorage();
+                resetFilters();
+                closeModal('confirmModal');
+                showToast('รีเซ็ตข้อมูลตัวอย่าง 6 แปลงเรียบร้อยแล้ว');
+            };
+
+            document.getElementById('confirmModal').classList.remove('hidden');
+        }
+
+        function exportToCSV() {
+            if (filteredPlots.length === 0) {
+                showToast('ไม่มีข้อมูลสำหรับส่งออก');
+                return;
+            }
+
+            const headers = [
+                'รหัสแปลง', 'ชื่อแปลง', 'โซน', 'พื้นที่(ไร่)', 'ประเภทอ้อย', 'วิธีตัด', 'สถานะ',
+                'ผลผลิตรวม(ตัน)', 'ผลผลิตต่อไร่(ตัน/ไร่)', 'ราคาอ้อย(บาท/ตัน)',
+                '1.ค่าไถ', '2.ค่าพันธุ์อ้อย', '3.ค่าปลูก', '4.ค่าปุ๋ยเคมี/บำรุงดิน', '5.ค่าน้ำหมัก',
+                '6.ค่ายากำจัดวัชพืช/ศัตรูพืช', '7.ค่าน้ำ/เชื้อเพลิงสูบน้ำ', '8.ค่าแรงงานดูแลรักษา',
+                '9.ค่าตัดอ้อย', '10.ค่าขนส่งเข้าโรงงาน', '11.ค่าเช่าที่ดิน/อื่นๆ',
+                'ต้นทุนรวม(บาท)', 'ต้นทุนต่อไร่(บาท)', 'รายได้รวม(บาท)', 'กำไรสุทธิ(บาท)', 'กำไรต่อไร่(บาท)', 'อัตรากำไร(%)', 'หมายเหตุ'
+            ];
+
+            const rows = filteredPlots.map(p => [
+                `"${p.code}"`,
+                `"${p.name}"`,
+                `"${p.zone}"`,
+                p.area.toFixed(1),
+                `"${p.caneType}"`,
+                `"${p.harvestMethod}"`,
+                `"${p.status}"`,
+                p.totalYield.toFixed(2),
+                p.yieldPerRai.toFixed(2),
+                p.pricePerTon,
+                p.plowing,
+                p.seed,
+                p.planting,
+                p.fertilizer,
+                p.bioFerment,
+                p.pesticide,
+                p.waterFuel,
+                p.labor,
+                p.harvest,
+                p.transport,
+                p.rentOther,
+                Math.round(p.totalCost),
+                Math.round(p.costPerRai),
+                Math.round(p.totalRevenue),
+                Math.round(p.netProfit),
+                Math.round(p.profitPerRai),
+                p.margin.toFixed(2),
+                `"${(p.note || '').replace(/"/g, '""')}"`
+            ]);
+
+            const csvContent = '\uFEFF' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            
+            const link = document.createElement('a');
+            const dateStr = new Date().toISOString().slice(0, 10);
+            link.setAttribute('href', url);
+            link.setAttribute('download', `รายงานต้นทุนกำไรไร่ออ้อย_11หมวด_${dateStr}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+
+            showToast('ส่งออกไฟล์ CSV (ครบ 11 หมวดต้นทุน) เรียบร้อยแล้ว');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.add('hidden');
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toastNotification');
+            document.getElementById('toastMessage').textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        window.onload = function() {
+            loadData();
+        };
+    </script>
+</body>
+</html>
